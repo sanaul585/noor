@@ -11,7 +11,12 @@ const app = initializeApp(firebaseConfig);
 export const auth = getAuth(app);
 export const db = getFirestore(app);
 export const storage = getStorage(app);
-export const adminLogin = (email, password) => signInWithEmailAndPassword(auth, email, password);
+export const adminLogin = async (email, password) => {
+  const result = await signInWithEmailAndPassword(auth, email, password);
+  console.log("ADMIN LOGIN UID:", result.user.uid);
+  console.log("FIREBASE PROJECT:", firebaseConfig.projectId);
+  return result;
+};
 export const adminLogout = () => signOut(auth);
 export const watchAdmin = callback => onAuthStateChanged(auth, callback);
 
