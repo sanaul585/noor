@@ -18,7 +18,25 @@ function pay(r){let s=students.find(x=>x.roll===r);if(!cfg.upi)return alert("Aca
 function receipt(r){let s=students.find(x=>x.roll===r);let txt=`NOOR-E-AIN MADANI ACADEMY\\nSTUDENT REGISTRATION RECEIPT\\n\\nStudent ID: ${s.roll}\\nName: ${s.name}\\nMobile: ${s.mobile}\\nCourse: ${s.course}\\nMode: ${s.mode}\\nBatch: ${s.batch}\\nFee: ${money(s.fee)} / ${s.feeType}\\nAdmission: ${s.admission}\\nPayment: ${s.payment}\\n\\nThis is not proof of fee payment.`;let a=document.createElement("a"),u=URL.createObjectURL(new Blob([txt],{type:"text/plain"}));a.href=u;a.download=s.roll+"-receipt.txt";a.click();URL.revokeObjectURL(u)}
 async function loginAdmin(){try{if(!firebaseReady||!window.NMAFirebase)throw new Error("Firebase abhi load nahi hua.");await window.NMAFirebase.adminLogin(au.value.trim(),ap.value);login.classList.add("hidden");dash.classList.remove("hidden");await renderAdmin()}catch(err){loginErr.textContent="Login failed: "+(err.code||err.message||"Check admin email/password and Firebase Authentication.");}}
 async function logoutAdmin(){try{if(window.NMAFirebase)await window.NMAFirebase.adminLogout()}catch(e){}dash.classList.add("hidden");login.classList.remove("hidden");ap.value=""}
-function tab(id,b){document.querySelectorAll("#dash>.panel").forEach(x=>x.classList.add("hidden"));document.getElementById(id).classList.remove("hidden");document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));b.classList.add("active")}
+function tab(id,b){
+  document.querySelectorAll("#dash .panel").forEach(x=>{
+    x.classList.add("hidden");
+  });
+
+  const selected = document.getElementById(id);
+
+  if(selected){
+    selected.classList.remove("hidden");
+  }
+
+  document.querySelectorAll("#dash .tab").forEach(x=>{
+    x.classList.remove("active");
+  });
+
+  if(b){
+    b.classList.add("active");
+  }
+}
 async function renderAdmin(){try{students=await window.NMAFirebase.getStudents();let remote=await window.NMAFirebase.getSettings();if(remote.phone)cfg.phone=remote.phone;if(remote.upi)cfg.upi=remote.upi;if(remote.payee)cfg.payee=remote.payee;}catch(e){console.error(e);alert("Students load nahi hue. Firestore Rules check karein.");}renderStudents();renderCourses();setPhone.value=cfg.phone;setUpi.value=cfg.upi;setPayee.value=cfg.payee;renderBannerList()}
 function renderStudents(){let q=(search.value||"").toLowerCase();studentRows.innerHTML=students.filter(s=>(s.name+s.mobile+s.roll).toLowerCase().includes(q)).map(s=>`<tr><td>${s.roll}</td><td>${esc(s.name)}<br>${esc(s.mobile)}</td><td>${esc(s.course)}<br>${esc(s.mode)}</td><td>${money(s.fee)}</td><td>${s.registrationDate?new Date(s.registrationDate).toLocaleDateString("en-IN"):"—"}</td><td><select onchange="changeStatus('${s.roll}','admission',this.value)"><option ${(s.admissionStatus||s.admission)==="Pending"?"selected":""}>Pending</option><option ${(s.admissionStatus||s.admission)==="Approved"?"selected":""}>Approved</option><option ${(s.admissionStatus||s.admission)==="Rejected"?"selected":""}>Rejected</option></select></td><td><select onchange="changeStatus('${s.roll}','payment',this.value)"><option ${(s.paymentStatus||s.payment)==="Unpaid"?"selected":""}>Unpaid</option><option ${(s.paymentStatus||s.payment)==="Partial"?"selected":""}>Partial</option><option ${(s.paymentStatus||s.payment)==="Pending Verification"?"selected":""}>Pending Verification</option><option ${(s.paymentStatus||s.payment)==="Paid"?"selected":""}>Paid</option></select><br><small>${esc(s.utr)}</small></td></tr>`).join("")||'<tr><td colspan="6">No registrations yet.</td></tr>'}
 async function changeStatus(r,k,v){let s=students.find(x=>x.roll===r);if(!s)return;s[k]=v;let key=k==="payment"?"paymentStatus":"admissionStatus";try{await window.NMAFirebase.updateStudent(s.id,{[key]:v});}catch(e){alert("Status update failed: "+(e.code||e.message));}}
