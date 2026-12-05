@@ -38,6 +38,16 @@ function tab(id,b){
   }
 }
 async function renderAdmin(){try{students=await window.NMAFirebase.getStudents();let remote=await window.NMAFirebase.getSettings();if(remote.phone)cfg.phone=remote.phone;if(remote.upi)cfg.upi=remote.upi;if(remote.payee)cfg.payee=remote.payee;}catch(e){console.error(e);alert("Students load nahi hue. Firestore Rules check karein.");}renderStudents();renderCourses();setPhone.value=cfg.phone;setUpi.value=cfg.upi;setPayee.value=cfg.payee;renderBannerList()}
+async function refreshStudents(){
+  try {
+    students = await window.NMAFirebase.getStudents();
+    renderStudents();
+    alert("Student list successfully refreshed!");
+  } catch(error) {
+    console.error("Student refresh error:", error);
+    alert("Students load nahi hue: " + (error.code || error.message));
+  }
+}
 function renderStudents(){let q=(search.value||"").toLowerCase();studentRows.innerHTML=students.filter(s=>(s.name+s.mobile+s.roll).toLowerCase().includes(q)).map(s=>`<tr><td>${s.roll}</td><td>${esc(s.name)}<br>${esc(s.mobile)}</td><td>${esc(s.course)}<br>${esc(s.mode)}</td><td>${money(s.fee)}</td><td>${s.registrationDate?new Date(s.registrationDate).toLocaleDateString("en-IN"):"—"}</td><td><select onchange="changeStatus('${s.roll}','admission',this.value)"><option ${(s.admissionStatus||s.admission)==="Pending"?"selected":""}>Pending</option><option ${(s.admissionStatus||s.admission)==="Approved"?"selected":""}>Approved</option><option ${(s.admissionStatus||s.admission)==="Rejected"?"selected":""}>Rejected</option></select></td><td><select onchange="changeStatus('${s.roll}','payment',this.value)"><option ${(s.paymentStatus||s.payment)==="Unpaid"?"selected":""}>Unpaid</option><option ${(s.paymentStatus||s.payment)==="Partial"?"selected":""}>Partial</option><option ${(s.paymentStatus||s.payment)==="Pending Verification"?"selected":""}>Pending Verification</option><option ${(s.paymentStatus||s.payment)==="Paid"?"selected":""}>Paid</option></select><br><small>${esc(s.utr)}</small></td></tr>`).join("")||'<tr><td colspan="6">No registrations yet.</td></tr>'}
 async function changeStatus(r,k,v){let s=students.find(x=>x.roll===r);if(!s)return;s[k]=v;let key=k==="payment"?"paymentStatus":"admissionStatus";try{await window.NMAFirebase.updateStudent(s.id,{[key]:v});}catch(e){alert("Status update failed: "+(e.code||e.message));}}
 function renderCourses(){courseManage.innerHTML=cfg.courses.map((c,i)=>`<div class="card"><div class="row"><input id="n${i}" value="${esc(c[0])}"><input id="d${i}" value="${esc(c[1])}"><input id="f${i}" type="number" value="${c[2]}"><select id="t${i}"><option ${c[3]==="Monthly"?"selected":""}>Monthly</option><option ${c[3]==="One-time"?"selected":""}>One-time</option><option ${c[3]==="Quarterly"?"selected":""}>Quarterly</option></select></div><button class="btn" onclick="saveCourse(${i})">Save</button> <button class="btn" style="background:#a33" onclick="delCourse(${i})">Delete</button></div>`).join("")}
