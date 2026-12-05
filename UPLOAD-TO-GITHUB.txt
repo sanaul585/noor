@@ -1,0 +1,8 @@
+Noor-e-Ain Madani Academy — clean website files
+
+Upload the CONTENTS of this folder to the root of your GitHub Pages repository. Keep the assets folder.
+
+Main files: index.html, style.css, app.js, firebase-config.js, firebase.js, firebase-bridge.js.
+Firebase rules files are included for publishing in Firebase Console.
+
+Do not rename files or move them into another folder.
