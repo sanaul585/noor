@@ -37,16 +37,106 @@ function tab(id,b){
     b.classList.add("active");
   }
 }
-async function renderAdmin(){try{students=await window.NMAFirebase.getStudents();let remote=await window.NMAFirebase.getSettings();if(remote.phone)cfg.phone=remote.phone;if(remote.upi)cfg.upi=remote.upi;if(remote.payee)cfg.payee=remote.payee;}catch(e){console.error(e);alert("Students load nahi hue. Firestore Rules check karein.");}renderStudents();renderCourses();setPhone.value=cfg.phone;setUpi.value=cfg.upi;setPayee.value=cfg.payee;renderBannerList()}
-async function refreshStudents(){
+async function renderAdmin(){
   try {
     students = await window.NMAFirebase.getStudents();
     renderStudents();
-    alert("Student list successfully refreshed!");
-  } catch(error) {
-    console.error("Student refresh error:", error);
-    alert("Students load nahi hue: " + (error.code || error.message));
+  } catch(e) {
+    console.error("STUDENTS ERROR:", e);
+    alert("Students Error: " + (e.code || e.message));
+    return;
   }
+
+  try {
+    let remote = await window.NMAFirebase.getSettings();
+    if(remote.phone) cfg.phone = remote.phone;
+    if(remote.upi) cfg.upi = remote.upi;
+    if(remote.payee) cfg.payee = remote.payee;
+  } catch(e) {
+    console.error("SETTINGS ERROR:", e);
+    alert("Settings Error: " + (e.code || e.message));
+  }
+
+  renderCourses();
+  setPhone.value = cfg.phone;
+  setUpi.value = cfg.upi;
+  setPayee.value = cfg.payee;
+  renderBannerList();
+}async function renderAdmin(){
+  try {
+    students = await window.NMAFirebase.getStudents();
+    renderStudents();
+  } catch(e) {
+    console.error("STUDENTS ERROR:", e);
+    alert("Students Error: " + (e.code || e.message));
+    return;
+  }
+
+  try {
+    let remote = await window.NMAFirebase.getSettings();
+    if(remote.phone) cfg.phone = remote.phone;
+    if(remote.upi) cfg.upi = remote.upi;
+    if(remote.payee) cfg.payee = remote.payee;
+  } catch(e) {
+    console.error("SETTINGS ERROR:", e);
+    alert("Settings Error: " + (e.code || e.message));
+  }
+
+  renderCourses();
+  setPhone.value = cfg.phone;
+  setUpi.value = cfg.upi;
+  setPayee.value = cfg.payee;
+  renderBannerList();
+}async function renderAdmin(){
+  try {
+    students = await window.NMAFirebase.getStudents();
+    renderStudents();
+  } catch(e) {
+    console.error("STUDENTS ERROR:", e);
+    alert("Students Error: " + (e.code || e.message));
+    return;
+  }
+
+  try {
+    let remote = await window.NMAFirebase.getSettings();
+    if(remote.phone) cfg.phone = remote.phone;
+    if(remote.upi) cfg.upi = remote.upi;
+    if(remote.payee) cfg.payee = remote.payee;
+  } catch(e) {
+    console.error("SETTINGS ERROR:", e);
+    alert("Settings Error: " + (e.code || e.message));
+  }
+
+  renderCourses();
+  setPhone.value = cfg.phone;
+  setUpi.value = cfg.upi;
+  setPayee.value = cfg.payee;
+  renderBannerList();
+}async function renderAdmin(){
+  try {
+    students = await window.NMAFirebase.getStudents();
+    renderStudents();
+  } catch(e) {
+    console.error("STUDENTS ERROR:", e);
+    alert("Students Error: " + (e.code || e.message));
+    return;
+  }
+
+  try {
+    let remote = await window.NMAFirebase.getSettings();
+    if(remote.phone) cfg.phone = remote.phone;
+    if(remote.upi) cfg.upi = remote.upi;
+    if(remote.payee) cfg.payee = remote.payee;
+  } catch(e) {
+    console.error("SETTINGS ERROR:", e);
+    alert("Settings Error: " + (e.code || e.message));
+  }
+
+  renderCourses();
+  setPhone.value = cfg.phone;
+  setUpi.value = cfg.upi;
+  setPayee.value = cfg.payee;
+  renderBannerList();
 }
 function renderStudents(){let q=(search.value||"").toLowerCase();studentRows.innerHTML=students.filter(s=>(s.name+s.mobile+s.roll).toLowerCase().includes(q)).map(s=>`<tr><td>${s.roll}</td><td>${esc(s.name)}<br>${esc(s.mobile)}</td><td>${esc(s.course)}<br>${esc(s.mode)}</td><td>${money(s.fee)}</td><td>${s.registrationDate?new Date(s.registrationDate).toLocaleDateString("en-IN"):"—"}</td><td><select onchange="changeStatus('${s.roll}','admission',this.value)"><option ${(s.admissionStatus||s.admission)==="Pending"?"selected":""}>Pending</option><option ${(s.admissionStatus||s.admission)==="Approved"?"selected":""}>Approved</option><option ${(s.admissionStatus||s.admission)==="Rejected"?"selected":""}>Rejected</option></select></td><td><select onchange="changeStatus('${s.roll}','payment',this.value)"><option ${(s.paymentStatus||s.payment)==="Unpaid"?"selected":""}>Unpaid</option><option ${(s.paymentStatus||s.payment)==="Partial"?"selected":""}>Partial</option><option ${(s.paymentStatus||s.payment)==="Pending Verification"?"selected":""}>Pending Verification</option><option ${(s.paymentStatus||s.payment)==="Paid"?"selected":""}>Paid</option></select><br><small>${esc(s.utr)}</small></td></tr>`).join("")||'<tr><td colspan="6">No registrations yet.</td></tr>'}
 async function changeStatus(r,k,v){let s=students.find(x=>x.roll===r);if(!s)return;s[k]=v;let key=k==="payment"?"paymentStatus":"admissionStatus";try{await window.NMAFirebase.updateStudent(s.id,{[key]:v});}catch(e){alert("Status update failed: "+(e.code||e.message));}}
